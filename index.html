@@ -1,0 +1,321 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory Testing Game</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #141e30, #243b55);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+.game-container {
+    background: white;
+    width: 100%;
+    max-width: 450px;
+    padding: 25px;
+    text-align: center;
+    border-radius: 25px;
+    box-shadow: 0 5px 20px #0005;
+}
+
+h1 {
+    color: #243b55;
+    font-size: 30px;
+}
+
+p {
+    color: #555;
+}
+
+h3 {
+    color: #333;
+}
+
+#numberBox {
+    background: #243b55;
+    color: white;
+    padding: 25px 10px;
+    margin: 20px 0;
+    font-size: 32px;
+    font-weight: bold;
+    border-radius: 15px;
+    min-height: 90px;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    font-size: 22px;
+    text-align: center;
+    border: 2px solid #243b55;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+button {
+    background: #007bff;
+    color: white;
+    border: none;
+    padding: 14px 20px;
+    margin: 6px;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0056b3;
+}
+
+button:disabled {
+    background: gray;
+    cursor: not-allowed;
+}
+
+#message {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+#progress {
+    color: #007bff;
+    font-weight: bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="game-container">
+
+<h1>🧠 Memory Game</h1>
+
+<p>Remember the numbers and enter them!</p>
+
+<h3 id="level">Level: 1 / 10</h3>
+
+<h3 id="score">Score: 0 / 100</h3>
+
+<p id="progress">Ready to Play</p>
+
+<div id="numberBox">
+Press Start to Play
+</div>
+
+<input
+type="text"
+id="userInput"
+inputmode="numeric"
+pattern="[0-9]*"
+placeholder="Enter numbers"
+disabled
+>
+
+<br>
+
+<button id="startBtn" onclick="startGame()">
+Start Game
+</button>
+
+<button id="submitBtn" onclick="checkAnswer()" disabled>
+Submit
+</button>
+
+<br>
+
+<button onclick="restartGame()">
+Restart Game
+</button>
+
+<h3 id="message"></h3>
+
+</div>
+
+<script>
+
+let level = 1;
+let score = 0;
+let numbers = [];
+
+function startGame() {
+
+    if (level > 10) return;
+
+    let input = document.getElementById("userInput");
+
+    input.value = "";
+    input.disabled = true;
+
+    document.getElementById("message").innerText = "";
+
+    document.getElementById("startBtn").disabled = true;
+    document.getElementById("submitBtn").disabled = true;
+
+    document.getElementById("level").innerText =
+        "Level: " + level + " / 10";
+
+    document.getElementById("progress").innerText =
+        "Memorize the numbers!";
+
+    numbers = [];
+
+    // Generate random numbers
+    for (let i = 0; i < level + 2; i++) {
+
+        numbers.push(Math.floor(Math.random() * 10));
+
+    }
+
+    // Display numbers
+    document.getElementById("numberBox").innerText =
+        numbers.join(" ");
+
+    // Hide numbers after 3 seconds
+    setTimeout(function() {
+
+        document.getElementById("numberBox").innerText =
+            "Enter the numbers!";
+
+        document.getElementById("progress").innerText =
+            "Your Turn!";
+
+        input.disabled = false;
+
+        document.getElementById("submitBtn").disabled = false;
+
+        input.focus();
+
+    }, 3000);
+
+}
+
+function checkAnswer() {
+
+    let userAnswer =
+        document.getElementById("userInput").value.trim();
+
+    if (!/^[0-9]+$/.test(userAnswer)) {
+
+        document.getElementById("message").innerText =
+            "Please enter numbers!";
+
+        return;
+    }
+
+    let correctAnswer = numbers.join("");
+
+    if (userAnswer === correctAnswer) {
+
+        score += 10;
+
+        document.getElementById("score").innerText =
+            "Score: " + score + " / 100";
+
+        document.getElementById("message").innerText =
+            "Correct Answer! 🎉";
+
+        document.getElementById("progress").innerText =
+            "Level Completed!";
+
+        document.getElementById("userInput").disabled = true;
+        document.getElementById("submitBtn").disabled = true;
+
+        level++;
+
+        if (level > 10) {
+
+            document.getElementById("numberBox").innerText =
+                "🏆 YOU WON!";
+
+            document.getElementById("level").innerText =
+                "All 10 Levels Completed!";
+
+            document.getElementById("message").innerText =
+                "Excellent Memory! Final Score: " + score;
+
+            document.getElementById("progress").innerText =
+                "Game Completed Successfully!";
+
+            document.getElementById("startBtn").disabled = true;
+
+        } else {
+
+            document.getElementById("startBtn").disabled = false;
+
+            document.getElementById("startBtn").innerText =
+                "Next Level";
+
+        }
+
+    } else {
+
+        document.getElementById("numberBox").innerText =
+            "❌ GAME OVER!";
+
+        document.getElementById("message").innerText =
+            "Wrong Answer!";
+
+        document.getElementById("progress").innerText =
+            "Final Score: " + score;
+
+        document.getElementById("userInput").disabled = true;
+
+        document.getElementById("submitBtn").disabled = true;
+
+        document.getElementById("startBtn").disabled = true;
+
+    }
+
+}
+
+function restartGame() {
+
+    level = 1;
+    score = 0;
+    numbers = [];
+
+    document.getElementById("level").innerText =
+        "Level: 1 / 10";
+
+    document.getElementById("score").innerText =
+        "Score: 0 / 100";
+
+    document.getElementById("progress").innerText =
+        "Ready to Play";
+
+    document.getElementById("numberBox").innerText =
+        "Press Start to Play";
+
+    document.getElementById("userInput").value = "";
+
+    document.getElementById("userInput").disabled = true;
+
+    document.getElementById("message").innerText = "";
+
+    document.getElementById("startBtn").disabled = false;
+
+    document.getElementById("startBtn").innerText =
+        "Start Game";
+
+    document.getElementById("submitBtn").disabled = true;
+
+}
+
+</script>
+
+</body>
+</html>
